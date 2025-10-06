@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Biriyani Hub — Gallery & Info</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#94a3b8; --accent:#ffb703; --glass: rgba(255,255,255,0.04);
+      --maxw:1100px;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; background:linear-gradient(180deg,#071126 0%, #071e2a 60%); color:#e6eef8; -webkit-font-smoothing:antialiased}
+    .wrap{max-width:var(--maxw); margin:36px auto; padding:24px}
+
+    header{display:flex;align-items:center;gap:16px}
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo .mark{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ff7a00);display:grid;place-items:center;color:#081426;font-weight:700;font-size:20px}
+    h1{margin:0;font-size:22px}
+    p.lead{margin:6px 0 0;color:var(--muted);font-size:14px}
+
+    .controls{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+    .search{flex:1;min-width:200px}
+    .search input{width:100%;padding:10px 12px;border-radius:10px;border:0;background:var(--glass);color:inherit}
+    .filters{display:flex;gap:8px}
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),#ff7a00);border:none;color:#071426;font-weight:600}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:18px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:12px;padding:12px;box-shadow:0 4px 18px rgba(2,6,23,0.6);transition:transform .18s,box-shadow .18s}
+    .card:hover{transform:translateY(-6px);box-shadow:0 10px 30px rgba(2,6,23,0.7)}
+    .thumb{width:100%;height:160px;border-radius:10px;object-fit:cover;display:block}
+    .meta{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+    .meta h3{margin:0;font-size:16px}
+    .meta span{font-size:13px;color:var(--muted)}
+    .tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+    .tag{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:999px;font-size:12px;color:var(--muted)}
+
+    /* modal */
+    .modal{position:fixed;inset:0;background:linear-gradient(180deg,rgba(2,6,23,0.82),rgba(2,12,30,0.92));display:none;align-items:center;justify-content:center;padding:20px}
+    .modal.open{display:flex}
+    .modal-card{max-width:920px;width:100%;background:var(--card);border-radius:12px;padding:18px;display:grid;grid-template-columns:1fr 360px;gap:18px}
+    .modal-card img{width:100%;height:420px;object-fit:cover;border-radius:10px}
+    .modal-info h2{margin:0 0 8px}
+    .modal-info p{color:var(--muted);margin:6px 0}
+    .close{justify-self:end;background:transparent;border:0;color:var(--muted);font-weight:700;cursor:pointer}
+
+    /* recipe accordion & about */
+    .panel{background:transparent;margin-top:30px;padding:18px;border-radius:12px}
+    .accordion{border-radius:10px;overflow:hidden}
+    .acc-item{border-bottom:1px solid rgba(255,255,255,0.03)}
+    .acc-head{width:100%;text-align:left;padding:14px;background:transparent;border:0;color:inherit;font-weight:600;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+    .acc-body{padding:12px 14px;color:var(--muted);display:none}
+
+    footer{margin:34px 0 80px;color:var(--muted);font-size:13px}
+
+    @media (max-width:880px){
+      .modal-card{grid-template-columns:1fr}
+      .modal-card img{height:300px}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <div class="mark">B</div>
+        <div>
+          <h1>Biriyani Hub</h1>
+          <p class="lead">Explore biriyanis, regional styles, recipes and tips — pure HTML/CSS/JS demo</p>
+        </div>
+      </div>
+      <div style="margin-left:auto;text-align:right">
+        <small style="color:var(--muted)">Demo • Static site</small>
+      </div>
+    </header>
+
+    <section class="controls">
+      <div class="search">
+        <input id="search" placeholder="Search biriyani, tag or region (e.g., Hyderabadi, Kolkata)" />
+      </div>
+      <div class="filters">
+        <button class="btn" data-filter="all">All</button>
+        <button class="btn" data-filter="hyderabadi">Hyderabadi</button>
+        <button class="btn" data-filter="kolkata">Kolkata</button>
+        <button class="btn" data-filter="lucknowi">Lucknowi</button>
+        <button class="btn" data-filter="bombay">Bombay</button>
+        <button class="btn primary" id="random">Surprise me</button>
+      </div>
+    </section>
+
+    <section class="grid" id="gallery">
+      <!-- Cards injected by JS -->
+    </section>
+
+    <section class="panel">
+      <div style="display:flex;gap:18px;flex-wrap:wrap">
+        <div style="flex:1;min-width:260px">
+          <h3>About Biriyani</h3>
+          <p style="color:var(--muted)">Biriyani is a fragrant rice and meat preparation with many regional variants across the Indian subcontinent. Use this demo to browse images, read short notes and open the recipe accordion for a sample cooking method.</p>
+        </div>
+        <div style="width:320px">
+          <h3>Quick Tips</h3>
+          <ul style="color:var(--muted);margin:8px 0;padding-left:18px">
+            <li>Use aged basmati for fluffy grains.</li>
+            <li>Seal the pot for dum (slow steam).</li>
+            <li>Layer meat and rice; add fried onions and saffron milk.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="margin-top:18px">
+        <div class="accordion" id="recipes">
+          <div class="acc-item">
+            <button class="acc-head">Sample Hyderabadi Style Recipe <span>+</span></button>
+            <div class="acc-body">
+              <ol>
+                <li>Marinate chicken with yogurt, spices, ginger-garlic, lemon for 2+ hours.</li>
+                <li>Fry onions until golden (birista), keep aside.</li>
+                <li>Par-cook basmati with whole spices until 70% done.</li>
+                <li>Layer meat, rice, birista, saffron milk; seal and cook on low for 25-35 mins.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-head">Kolkata Style Notes <span>+</span></button>
+            <div class="acc-body">
+              <p>Light on spices, includes potatoes and subtle use of kewra/rose water. Uses ghee and often less heat than Hyderabadi variants.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Built with HTML, CSS, JavaScript & jQuery — demo gallery of biriyani styles. Replace image URLs with your own for offline use.</p>
+    </footer>
+  </div>
+
+  <!-- Modal template -->
+  <div id="modal" class="modal" role="dialog" aria-hidden="true">
+    <div class="modal-card">
+      <div>
+        <img id="modal-img" src="" alt="" />
+      </div>
+      <div class="modal-info">
+        <button class="close" id="modal-close">✕</button>
+        <h2 id="modal-title">Title</h2>
+        <p id="modal-region">Region</p>
+        <p id="modal-desc" style="color:var(--muted)"></p>
+        <div style="margin-top:12px">
+          <strong style="font-size:13px">Tags:</strong>
+          <div id="modal-tags" style="display:flex;gap:8px;margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- jQuery CDN -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    // Data for demo — swap image URLs for your own images if you want offline
+    const data = [
+      {id:1,title:'Hyderabadi Biryani (Chicken)',region:'Hyderabadi',tags:['spicy','dum','chicken'],img:'https://images.unsplash.com/photo-1617191512970-1cf2b8f0a6c7?auto=format&fit=crop&w=1200&q=80',desc:'Fragrant layered chicken biryani with saffron and dum.'},
+      {id:2,title:'Kolkata Biryani',region:'Kolkata',tags:['potato','mild'],img:'https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?auto=format&fit=crop&w=1200&q=80',desc:'A lighter spiced biryani with potato and rose/kewra notes.'},
+      {id:3,title:'Lucknowi (Awadhi) Biryani',region:'Lucknowi',tags:['aromatic','mild','ghee'],img:'https://images.unsplash.com/photo-1604908177522-7d4d6d09b2f7?auto=format&fit=crop&w=1200&q=80',desc:'Delicate flavours, slow-cooked with refined aromas.'},
+      {id:4,title:'Bombay Biryani',region:'Bombay',tags:['tangy','mutton'],img:'https://images.unsplash.com/photo-1604908177783-2dd0ee1bccb2?auto=format&fit=crop&w=1200&q=80',desc:'Tangy and robust, often served with raita and chutney.'},
+      {id:5,title:'Vegetable Biryani',region:'Vegetarian',tags:['veg','aromatic'],img:'https://images.unsplash.com/photo-1617196037077-0baf62d68f8f?auto=format&fit=crop&w=1200&q=80',desc:'Loaded with seasonal vegetables and aromatic spices.'},
+      {id:6,title:'Egg Biryani',region:'Popular',tags:['egg','budget'],img:'https://images.unsplash.com/photo-1604908554022-3c1296a3c9f9?auto=format&fit=crop&w=1200&q=80',desc:'A simple, protein-rich biryani variant.'}
+    ];
+
+    function renderGallery(items){
+      const $g = $('#gallery'); $g.empty();
+      items.forEach(it=>{
+        const $card = $("<article class='card' data-id='"+it.id+"' data-region='"+it.region.toLowerCase()+"'></article>");
+        const thumb = `<img class='thumb' src='${it.img}' alt='${it.title}' loading='lazy'>`;
+        const body = `
+          ${thumb}
+          <div class='meta'>
+            <h3>${it.title}</h3>
+            <span>${it.region}</span>
+          </div>
+          <div class='tags'>${it.tags.map(t=>'<div class="tag">'+t+'</div>').join('')}</div>
+        `;
+        $card.html(body);
+        $g.append($card);
+      });
+    }
+
+    function openModal(item){
+      $('#modal-img').attr('src', item.img);
+      $('#modal-title').text(item.title);
+      $('#modal-region').text(item.region);
+      $('#modal-desc').text(item.desc);
+      $('#modal-tags').empty();
+      item.tags.forEach(t=>$('#modal-tags').append('<div class="tag">'+t+'</div>'));
+      $('#modal').addClass('open').attr('aria-hidden','false');
+    }
+
+    $(function(){
+      renderGallery(data);
+
+      // click open
+      $('#gallery').on('click','.card',function(){
+        const id = $(this).data('id');
+        const item = data.find(d=>d.id==id);
+        if(item) openModal(item);
+      });
+
+      // close
+      $('#modal-close, #modal').on('click', function(e){
+        if(e.target.id === 'modal' || e.target.id === 'modal-close'){
+          $('#modal').removeClass('open').attr('aria-hidden','true');
+        }
+      });
+
+      // filters
+      $('.filters').on('click','.btn', function(){
+        const f = $(this).data('filter');
+        $('#search').val('');
+        if(f==='all') renderGallery(data);
+        else if(f==='random'){
+          const r = data[Math.floor(Math.random()*data.length)]; renderGallery([r]);
+        } else {
+          const filtered = data.filter(d=>d.region.toLowerCase().includes(f));
+          renderGallery(filtered);
+        }
+      });
+
+      // search
+      $('#search').on('input', function(){
+        const q = $(this).val().toLowerCase().trim();
+        if(!q){ renderGallery(data); return }
+        const filtered = data.filter(d=> (d.title+d.region+d.tags.join(' ')+d.desc).toLowerCase().includes(q) );
+        renderGallery(filtered);
+      });
+
+      // surprise me
+      $('#random').on('click', function(){
+        const r = data[Math.floor(Math.random()*data.length)];
+        openModal(r);
+      });
+
+      // accordion
+      $('.accordion').on('click','.acc-head', function(){
+        const $body = $(this).next('.acc-body');
+        $('.acc-body').not($body).slideUp(180);
+        $body.slideToggle(180);
+      });
+
+    });
+
+  </script>
+</body>
+</html>
